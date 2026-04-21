@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Gradient Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="description" content="A simple CSS gradient generator built with Flask">
+</head>
+<body>
+    <div class="container">
+        <h1>Gradient Generator</h1>
+        
+        <!-- Preview Box displaying the gradient -->
+        <div class="preview-box" id="preview-box" style="background: {{ gradient_css }};"></div>
+        
+        <!-- CSS Output and Copy Button -->
+        <div class="css-output">
+            <code id="css-code">background: {{ gradient_css }};</code>
+            <button type="button" class="btn-copy" onclick="copyToClipboard()" title="Copy CSS to clipboard">📋 Copy</button>
+        </div>
+
+        <!-- Controls Form -->
+        <form method="POST" action="/" class="controls">
+            <div class="control-group">
+                <label for="color1">Start Color:</label>
+                <input type="color" id="color1" name="color1" value="{{ color1 }}">
+            </div>
+            
+            <div class="control-group">
+                <label for="color2">End Color:</label>
+                <input type="color" id="color2" name="color2" value="{{ color2 }}">
+            </div>
+            
+            <div class="control-group">
+                <label for="direction">Direction:</label>
+                <select id="direction" name="direction">
+                    <option value="to right" {% if direction == 'to right' %}selected{% endif %}>To Right</option>
+                    <option value="to left" {% if direction == 'to left' %}selected{% endif %}>To Left</option>
+                    <option value="to bottom" {% if direction == 'to bottom' %}selected{% endif %}>To Bottom</option>
+                    <option value="to top" {% if direction == 'to top' %}selected{% endif %}>To Top</option>
+                    <option value="to bottom right" {% if direction == 'to bottom right' %}selected{% endif %}>To Bottom Right</option>
+                    <option value="to bottom left" {% if direction == 'to bottom left' %}selected{% endif %}>To Bottom Left</option>
+                    <option value="to top right" {% if direction == 'to top right' %}selected{% endif %}>To Top Right</option>
+                    <option value="to top left" {% if direction == 'to top left' %}selected{% endif %}>To Top Left</option>
+                </select>
+            </div>
+            
+            <div class="buttons">
+                <!-- Submit Buttons -->
+                <button type="submit" class="btn-primary">Generate Gradient</button>
+                <button type="submit" name="random" value="1" class="btn-secondary">Random 🎲</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Minimal JavaScript for Copy functionality and Live Preview -->
+    <script>
+        // Copy to Clipboard
+        function copyToClipboard() {
+            const cssText = document.getElementById("css-code").innerText;
+            navigator.clipboard.writeText(cssText).then(() => {
+                const btn = document.querySelector('.btn-copy');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            }).catch(err => {
+                console.error("Failed to copy text: ", err);
+                alert("Failed to copy CSS to clipboard.");
+            });
+        }
+        
+        // Live Preview: Update gradient dynamically before form submission
+        const color1Input = document.getElementById('color1');
+        const color2Input = document.getElementById('color2');
+        const directionInput = document.getElementById('direction');
+        const previewBox = document.getElementById('preview-box');
+        const cssCode = document.getElementById('css-code');
+
+        function updatePreview() {
+            const c1 = color1Input.value;
+            const c2 = color2Input.value;
+            const d = directionInput.value;
+            const bg = `linear-gradient(${d}, ${c1}, ${c2})`;
+            
+            previewBox.style.background = bg;
+            cssCode.innerText = `background: ${bg};`;
+        }
+
+        // Add event listeners for real-time updates
+        color1Input.addEventListener('input', updatePreview);
+        color2Input.addEventListener('input', updatePreview);
+        directionInput.addEventListener('change', updatePreview);
+    </script>
+</body>
+</html>
